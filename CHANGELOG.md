@@ -15,6 +15,8 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
 ### Gewijzigd
 
 - De datum onderaan elke pagina is geen link meer. Versies van de website staat
@@ -795,7 +797,8 @@ raakt, staat onder **Techniek**.
   (`docs/training-contentbeheer.html`).
 - Eerste versie van het Toetsingskader Archiefwet als publieke Hugo-site.
 
-[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.0
 [1.0.4]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.4
 [1.0.3]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.3
