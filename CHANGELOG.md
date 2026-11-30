@@ -15,6 +15,20 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+### Gewijzigd
+
+- De datum onderaan elke pagina is geen link meer. Versies van de website staat
+  nu als link in de voet, onder Contact en meer.
+
+### Opgelost
+
+- De focusrand van de knop om een PDF te downloaden is ook in het donkere
+  kleurenschema goed te zien.
+- In "Op deze pagina" is de focusrand rondom te zien, en een schermlezer zegt
+  bij welk deel van de pagina je bent.
+- De opsomming a) en b) bij norm 1 is een echte lijst, ook in de PDF.
+- De knop om een PDF te downloaden houdt genoeg contrast als je erop wijst.
+
 ### Techniek
 
 - Releases via de workflow Prepare release: `scripts/release.mjs` zet
@@ -22,6 +36,18 @@ raakt, staat onder **Techniek**.
   zonder sectie in de changelog bouwt niet, en Test faalt als de laatste tag
   er geen heeft.
 - CI en de README vragen Node 26 (actieve LTS) in plaats van 22.
+- Theme naar hugo-theme-rijksoverheid v0.4.0: `.button-primary`, de
+  focusring in de rechterkolom en `aria-current` in de inhoudsopgave.
+- `markup.goldmark.parser.attribute.block` staat aan: `{type="a"}` onder een
+  lijst geeft `<ol type="a">`, met a) b) via `@counter-style`. De
+  PDF-pijplijn nummert zo'n lijst ook met letters (`lijstLabel`). De
+  a11y-scan telt `{type="a"}` in de bron tegen `<ol type="a">` in de pagina,
+  zodat een Hugo-update het attribuut niet stil kan laten vallen.
+- Pdf-knop: `.button-primary` van het thema met `--color-primary-hover`, in
+  plaats van eigen kleuren en `filter: brightness()` (1.4.3).
+- `_partials/lastmod-text.html` linkt de datum niet meer; de link naar
+  `#versies` staat als "Versies van de website" in het menu `footer-left`
+  (2.4.4).
 
 ## [1.1.0] - 2026-11-27
 
