@@ -15,6 +15,8 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
 ### Gewijzigd
 
 - De datum onderaan elke pagina is geen link meer. Versies van de website staat
@@ -28,6 +30,10 @@ raakt, staat onder **Techniek**.
   bij welk deel van de pagina je bent.
 - De opsomming a) en b) bij norm 1 is een echte lijst, ook in de PDF.
 - De knop om een PDF te downloaden houdt genoeg contrast als je erop wijst.
+- toetsingskader.inspectie-oe.nl stuurt je door naar
+  toetsingskader.inspectie-oe.nl/archiefwet/, en een oud adres zonder
+  /archiefwet/ naar dezelfde pagina daaronder. De site staat nu nog maar op één
+  adres.
 
 ### Techniek
 
@@ -48,6 +54,13 @@ raakt, staat onder **Techniek**.
 - `_partials/lastmod-text.html` linkt de datum niet meer; de link naar
   `#versies` staat als "Versies van de website" in het menu `footer-left`
   (2.4.4).
+- Het image zet de site onder `/archiefwet/`; nginx stuurt alles daarbuiten met
+  een 301 door naar `/archiefwet$request_uri` (`/robots.txt` en
+  `/.well-known/security.txt` blijven op de root). PR-previews bouwen ook met
+  `/archiefwet/` als pad. Vereist dat de route voor `/archiefwet` het pad niet
+  meer herschrijft naar `/`.
+- `tools.go` zonder `//go:build tools`: CodeQL (Go) vond anders geen code
+  om te bouwen en faalde.
 
 ## [1.1.0] - 2026-11-27
 
@@ -70,14 +83,6 @@ raakt, staat onder **Techniek**.
 
 ### Opgelost
 
-- toetsingskader.inspectie-oe.nl stuurt je door naar
-  toetsingskader.inspectie-oe.nl/archiefwet/, en een oud adres zonder
-  /archiefwet/ naar dezelfde pagina daaronder. De site staat nu nog maar op één
-  adres.
-- Alle pagina's, links en opmaak komen van het publieke adres
-  toetsingskader.inspectie-oe.nl/archiefwet/, zodat je als bezoeker binnen dat
-  adres blijft. De PDF's noemen dat adres, en zoekmachines krijgen het als
-  vaste vindplaats van elke pagina.
 - Beter toegankelijk: Criteria en Indicatoren staan als kop onder het
   voorschrift waar ze bij horen, er is geen tweede kop "Zie ook" meer, de
   teruglinks bij voetnoten zijn groot genoeg om aan te tikken en een
@@ -87,11 +92,6 @@ raakt, staat onder **Techniek**.
 
 ### Techniek
 
-- Het image zet de site onder `/archiefwet/`; nginx stuurt alles daarbuiten met
-  een 301 door naar `/archiefwet$request_uri` (`/robots.txt` en
-  `/.well-known/security.txt` blijven op de root). PR-previews bouwen ook met
-  `/archiefwet/` als pad. Vereist dat de route voor `/archiefwet` het pad niet
-  meer herschrijft naar `/`.
 - Theme naar hugo-theme-rijksoverheid v0.3.0. Hooks van het theme
   (`content-extra`, `toc-extra`, `version-text`, `lastmod-text`) vervangen de
   kopieën van `article.html`, `page-aside.html`, `lastmod.html` en
@@ -141,17 +141,6 @@ raakt, staat onder **Techniek**.
   `_partials/versie-zin.html` linkt naar `#versies` (de kop van het blok);
   `referenties.js` van het thema klapt het blok open. `params.releases_url` en
   het versienummer in de paginavoet zijn vervallen.
-- Theme naar hugo-theme-rijksoverheid v0.3.0. Hooks van het theme
-  (`content-extra`, `toc-extra`, `version-text`, `lastmod-text`) vervangen de
-  kopieën van `article.html`, `page-aside.html`, `lastmod.html` en
-  `versie-zin.html`, en zoeken loopt via het theme (`synonyms`, was
-  `synoniemen`). `params.versie` heet `version`, in CI en de Containerfile
-  `HUGO_PARAMS_VERSION`.
-- `tools.go` houdt het theme in `go.mod`; Dependabot houdt het bij en CI faalt
-  als de build `go.mod` of `go.sum` verandert.
-- CI valideert de PDF's met veraPDF tegen PDF/UA-1.
-- `tools.go` zonder `//go:build tools`: CodeQL (Go) vond anders geen code
-  om te bouwen en faalde.
 
 ## [1.0.2] - 2026-11-24
 
@@ -808,7 +797,8 @@ raakt, staat onder **Techniek**.
   (`docs/training-contentbeheer.html`).
 - Eerste versie van het Toetsingskader Archiefwet als publieke Hugo-site.
 
-[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.0
 [1.0.4]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.4
 [1.0.3]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.3
