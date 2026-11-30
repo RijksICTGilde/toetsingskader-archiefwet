@@ -102,6 +102,17 @@ raakt, staat onder **Techniek**.
   `_partials/versie-zin.html` linkt naar `#versies` (de kop van het blok);
   `referenties.js` van het thema klapt het blok open. `params.releases_url` en
   het versienummer in de paginavoet zijn vervallen.
+- Theme naar hugo-theme-rijksoverheid v0.3.0. Hooks van het theme
+  (`content-extra`, `toc-extra`, `version-text`, `lastmod-text`) vervangen de
+  kopieën van `article.html`, `page-aside.html`, `lastmod.html` en
+  `versie-zin.html`, en zoeken loopt via het theme (`synonyms`, was
+  `synoniemen`). `params.versie` heet `version`, in CI en de Containerfile
+  `HUGO_PARAMS_VERSION`.
+- `tools.go` houdt het theme in `go.mod`; Dependabot houdt het bij en CI faalt
+  als de build `go.mod` of `go.sum` verandert.
+- CI valideert de PDF's met veraPDF tegen PDF/UA-1.
+- `tools.go` zonder `//go:build tools`: CodeQL (Go) vond anders geen code
+  om te bouwen en faalde.
 
 ## [1.0.2] - 2026-11-24
 
