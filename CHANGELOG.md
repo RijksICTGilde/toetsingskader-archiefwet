@@ -15,19 +15,44 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
-### Toegevoegd
+### Gewijzigd
 
-- Onderaan de pagina Totstandkoming staat een uitklapbaar blok Versies van de
-  website. Daarin staat per versie van de website wat er is veranderd, de
-  nieuwste bovenaan. De datum in "Deze pagina is voor het laatst aangepast op
-  …" onderaan elke pagina linkt daarheen en klapt het blok open.
+- De datum onderaan elke pagina is geen link meer. Versies van de website staat
+  nu als link in de voet, onder Contact en meer.
+
+### Opgelost
+
+- De focusrand van de knop om een PDF te downloaden is ook in het donkere
+  kleurenschema goed te zien.
+- In "Op deze pagina" is de focusrand rondom te zien, en een schermlezer zegt
+  bij welk deel van de pagina je bent.
+- De opsomming a) en b) bij norm 1 is een echte lijst, ook in de PDF.
+- De knop om een PDF te downloaden houdt genoeg contrast als je erop wijst.
+
+### Techniek
+
+- Releases via de workflow Prepare release: `scripts/release.mjs` zet
+  `[Unreleased]` onder de nieuwe versie en weigert een lege. Een release
+  zonder sectie in de changelog bouwt niet, en Test faalt als de laatste tag
+  er geen heeft.
+- CI en de README vragen Node 26 (actieve LTS) in plaats van 22.
+- Theme naar hugo-theme-rijksoverheid v0.4.0: `.button-primary`, de
+  focusring in de rechterkolom en `aria-current` in de inhoudsopgave.
+- `markup.goldmark.parser.attribute.block` staat aan: `{type="a"}` onder een
+  lijst geeft `<ol type="a">`, met a) b) via `@counter-style`. De
+  PDF-pijplijn nummert zo'n lijst ook met letters (`lijstLabel`). De
+  a11y-scan telt `{type="a"}` in de bron tegen `<ol type="a">` in de pagina,
+  zodat een Hugo-update het attribuut niet stil kan laten vallen.
+- Pdf-knop: `.button-primary` van het thema met `--color-primary-hover`, in
+  plaats van eigen kleuren en `filter: brightness()` (1.4.3).
+- `_partials/lastmod-text.html` linkt de datum niet meer; de link naar
+  `#versies` staat als "Versies van de website" in het menu `footer-left`
+  (2.4.4).
+
+## [1.1.0] - 2026-11-27
 
 ### Gewijzigd
 
-- Onderaan elke pagina, ook de homepage, staat geen versienummer meer. Het
-  nummer hoort bij de website en loopt bij elke kleine wijziging op; "Versie …
-  van het toetsingskader" suggereerde een nieuwe versie van het kader zelf. Er
-  is daardoor ook geen link meer naar GitHub in een nieuw tabblad.
 - De site heeft de vormgeving van het NLDD Designsysteem van de Rijksoverheid:
   kleuren, iconen en het lettertype RijksSans. De lopende tekst is iets kleiner
   en de tekstkolom smaller, zodat de regels rustiger lezen.
@@ -67,6 +92,43 @@ raakt, staat onder **Techniek**.
   `/.well-known/security.txt` blijven op de root). PR-previews bouwen ook met
   `/archiefwet/` als pad. Vereist dat de route voor `/archiefwet` het pad niet
   meer herschrijft naar `/`.
+- Theme naar hugo-theme-rijksoverheid v0.3.0. Hooks van het theme
+  (`content-extra`, `toc-extra`, `version-text`, `lastmod-text`) vervangen de
+  kopieën van `article.html`, `page-aside.html`, `lastmod.html` en
+  `versie-zin.html`, en zoeken loopt via het theme (`synonyms`, was
+  `synoniemen`). `params.versie` heet `version`, in CI en de Containerfile
+  `HUGO_PARAMS_VERSION`.
+- `tools.go` houdt het theme in `go.mod`; Dependabot houdt het bij en CI faalt
+  als de build `go.mod` of `go.sum` verandert.
+- CI valideert de PDF's met veraPDF tegen PDF/UA-1.
+
+## [1.0.4] - 2026-11-26
+
+### Gewijzigd
+
+- Onderaan elke pagina, ook de homepage, staat geen versienummer meer. Het
+  nummer hoort bij de website en loopt bij elke kleine wijziging op; "Versie …
+  van het toetsingskader" suggereerde een nieuwe versie van het kader zelf. Er
+  is daardoor ook geen link meer naar GitHub in een nieuw tabblad.
+
+## [1.0.3] - 2026-11-26
+
+### Toegevoegd
+
+- Onderaan de pagina Totstandkoming staat een uitklapbaar blok Versies van de
+  website. Daarin staat per versie van de website wat er is veranderd, de
+  nieuwste bovenaan. De datum in "Deze pagina is voor het laatst aangepast op
+  …" onderaan elke pagina linkt daarheen en klapt het blok open.
+
+### Opgelost
+
+- Alle pagina's, links en opmaak komen van het publieke adres
+  toetsingskader.inspectie-oe.nl/archiefwet/, zodat je als bezoeker binnen dat
+  adres blijft. De PDF's noemen dat adres, en zoekmachines krijgen het als
+  vaste vindplaats van elke pagina.
+
+### Techniek
+
 - De site wordt gebouwd met het publieke adres als `baseURL`
   (`https://toetsingskader.inspectie-oe.nl/archiefwet/`) in plaats van het
   ZAD-adres. Interne links, CSS, JS en lettertypen dragen daardoor het
@@ -88,6 +150,8 @@ raakt, staat onder **Techniek**.
 - `tools.go` houdt het theme in `go.mod`; Dependabot houdt het bij en CI faalt
   als de build `go.mod` of `go.sum` verandert.
 - CI valideert de PDF's met veraPDF tegen PDF/UA-1.
+- `tools.go` zonder `//go:build tools`: CodeQL (Go) vond anders geen code
+  om te bouwen en faalde.
 
 ## [1.0.2] - 2026-11-24
 
@@ -744,7 +808,10 @@ raakt, staat onder **Techniek**.
   (`docs/training-contentbeheer.html`).
 - Eerste versie van het Toetsingskader Archiefwet als publieke Hugo-site.
 
-[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.0
+[1.0.4]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.4
+[1.0.3]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.3
 [1.0.2]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.2
 [1.0.1]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.1
 [1.0.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.0
