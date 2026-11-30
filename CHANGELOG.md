@@ -28,6 +28,9 @@ raakt, staat onder **Techniek**.
   bij welk deel van de pagina je bent.
 - De opsomming a) en b) bij norm 1 is een echte lijst, ook in de PDF.
 - De knop om een PDF te downloaden houdt genoeg contrast als je erop wijst.
+- Op de pagina's van norm 2 tot en met 8 slaan de koppen onder Voorschriften
+  geen niveau meer over. Dat helpt wie met een schermlezer van kop naar kop
+  gaat. De pagina's zien er hetzelfde uit.
 
 ### Techniek
 
@@ -48,6 +51,12 @@ raakt, staat onder **Techniek**.
 - `_partials/lastmod-text.html` linkt de datum niet meer; de link naar
   `#versies` staat als "Versies van de website" in het menu `footer-left`
   (2.4.4).
+- `_partials/kopniveaus-voorschriften.html` maakt van een `#### Voorschrift`
+  zonder `###`-thema erboven een `<h3>` en van zijn Criteria en Indicatoren een
+  `<h4>` (1.3.1, #151). De Markdown, de ids, de inhoudsopgave en de PDF
+  blijven gelijk; `main.css` selecteert niveau-onafhankelijk. De a11y-scan
+  meldt een overgeslagen kopniveau op een normpagina
+  (`normKopvolgordeFouten`).
 
 ## [1.1.0] - 2026-11-27
 

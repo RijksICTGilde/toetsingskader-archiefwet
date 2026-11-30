@@ -11,7 +11,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import {
   zwevendeVoetnootFouten, korteRefTermFouten,
-  legeAltFouten, lijstTypeFouten,
+  legeAltFouten, lijstTypeFouten, normKopvolgordeFouten,
 } from './a11y-checks.mjs'
 
 const axeSrc = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core'), 'utf8')
@@ -57,8 +57,14 @@ for (const file of files) {
     for (const n of v.nodes.slice(0, 3)) console.log(`    ${n.target.join(' ')}`)
   }
   // De structuurcontroles voor de PDF (kopvolgorde, dubbele ankers) draaien
-  // niet meer hier maar in scripts/pdf-build.mjs, op de pdfdata-JSON: sinds de
-  // pdfkit-pijplijn is er geen print-HTML meer om te scannen.
+  // niet hier maar in scripts/pdf-build.mjs, op de pdfdata-JSON: sinds de
+  // pdfkit-pijplijn is er geen print-HTML meer om te scannen. De kopvolgorde
+  // van de normpagina's zelf staat hieronder (issue #151).
+  for (const fout of normKopvolgordeFouten(dom.window.document)) {
+    total++
+    console.log(`${url} — kopvolgorde [moderate] 1x: kopniveau overgeslagen op een normpagina (WCAG 1.3.1)`)
+    console.log(`    ${fout}; zie layouts/_partials/kopniveaus-voorschriften.html`)
+  }
   for (const href of zwevendeVoetnootFouten(dom.window.document, url)) {
     total++
     console.log(`${url} — zwevende-voetnoot [serious] 1x: voetnootmarkering zonder ref-term en zonder tooltip`)
