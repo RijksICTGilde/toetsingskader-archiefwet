@@ -9,6 +9,12 @@
 {{/* 3. Voorschriften nummeren; gedeeld met de PDF-output. */}}
 {{ $content = partial "nummer-voorschriften.html" (dict "content" $content "norm_id" .Params.norm_id) }}
 
+{{/* 3a. Kopniveaus van de voorschriften rechtzetten: een voorschrift zonder
+       h3-thema erboven wordt h3, zijn Criteria/Indicatoren h4 (issue #151).
+       Alleen op de site; de PDF doet hetzelfde in scripts/pdf-html.mjs. Na het
+       nummeren, want dat zoekt op <h4 id="voorschrift…">. */}}
+{{ $content = partial "kopniveaus-voorschriften.html" $content }}
+
 {{/* 4. Toelichting inklapbaar maken (standaard dicht). Het kader is naslag, dus
        criteria/indicatoren moeten snel bereikbaar zijn zonder eerst langs de
        toelichting te scrollen. Wrap in de thema-`.references`-accordeonstructuur,

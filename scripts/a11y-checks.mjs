@@ -67,7 +67,8 @@ export function legeAltFouten(document) {
 
 // --- Kopvolgorde ------------------------------------------------------------
 // Voor de PDF-invoer (index.pdfdata.json, gecontroleerd in scripts/pdf-build.mjs),
-// waar de structuurboom van de PDF uit de koppen volgt. Een overgeslagen niveau is daar geen opmaakkwestie maar
+// en via normKopvolgordeFouten hieronder ook voor de normpagina's op de site.
+// In de PDF volgt de structuurboom uit de koppen. Een overgeslagen niveau is daar geen opmaakkwestie maar
 // een structuurfout: Acrobat rapporteert hem als "Juiste insluiting via nesting",
 // en dat is precies waarop de auto-getagde PDF in docs/toegankelijkheid/
 // struikelt. Axe dekt dit niet: `heading-order` valt onder best-practice en de
@@ -95,6 +96,17 @@ export function kopvolgordeFouten(document) {
 }
 
 const tekst = el => (el.textContent || '').trim().slice(0, 60)
+
+// --- Kopvolgorde op de normpagina's ------------------------------------------
+// Dezelfde controle op de site (issue #151). De Markdown zet een voorschrift
+// altijd als h4, ook zonder h3-thema erboven; _partials/kopniveaus-voorschriften.html
+// trekt dat recht. Valt die stap weg, dan springt een normpagina weer van h2
+// "Voorschriften" naar h4 "Voorschrift", en wie met een schermlezer van kop naar
+// kop gaat, mist een niveau (WCAG 1.3.1). Alleen de normpagina's (article.norm):
+// daar is de regel ingevoerd.
+export function normKopvolgordeFouten(document) {
+  return document.querySelector('article.norm') ? kopvolgordeFouten(document) : []
+}
 
 // --- Dubbele id's -----------------------------------------------------------
 // Ook voor de PDF-invoer. Het kaderdocument zet acht normen achter elkaar en

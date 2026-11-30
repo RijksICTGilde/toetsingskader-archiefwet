@@ -1,0 +1,49 @@
+{{- /*
+  Zet de kopniveaus van de voorschriften recht voor de site (issue #151).
+
+  De Markdown heeft één vaste regel voor redacteuren: `#### Voorschrift` met
+  `##### Criteria` en `##### Indicatoren` eronder, met of zonder `###`-thema
+  erboven. Zonder thema springt de HTML dan van h2 "Voorschriften" naar h4
+  "Voorschrift", en wie met een schermlezer van kop naar kop gaat, mist een
+  niveau (WCAG 1.3.1). Daarom hier, na het nummeren:
+
+  - een voorschrift-h4 die niet onder een h3 staat, wordt een h3;
+  - de h5's van zo'n voorschrift (Criteria, Indicatoren) worden een h4.
+
+  Onder een h3-thema (norm 1, norm 4 vanaf het tweede voorschrift) blijft het
+  h4 en h5. De ids blijven gelijk, en de opmaak hangt in assets/css/main.css
+  niet aan het niveau. Dezelfde regel staat voor de PDF in scripts/pdf-html.mjs;
+  de inhoudsopgave komt uit de Markdown-koppen (.Fragments) en verandert niet.
+
+  Werkwijze: vóór elke openingstag van een kop een scheidingsteken zetten en
+  daarop splitsen. Elk stuk begint dan met één kop (behalve het eerste) en loopt
+  tot de volgende, zodat de eigen sluittag de eerste in het stuk is.
+
+  Aanroep: {{ partial "kopniveaus-voorschriften.html" $content }}
+*/ -}}
+{{- $scheiding := "\x1f" -}}
+{{- $stukken := split (replaceRE `<(h[1-6][\s>])` (printf "%s<${1}" $scheiding) .) $scheiding -}}
+{{- $uit := "" -}}
+{{- $onderThema := false -}}
+{{- $verhoogd := false -}}
+{{- range $stukken -}}
+  {{- $stuk := . -}}
+  {{- $niveau := 0 -}}
+  {{- with findRESubmatch `^<h([1-6])` $stuk 1 -}}{{- $niveau = int (index (index . 0) 1) -}}{{- end -}}
+  {{- if and (ge $niveau 1) (le $niveau 2) -}}
+    {{- $onderThema = false -}}
+    {{- $verhoogd = false -}}
+  {{- else if eq $niveau 3 -}}
+    {{- $onderThema = true -}}
+    {{- $verhoogd = false -}}
+  {{- else if eq $niveau 4 -}}
+    {{- $verhoogd = and (not $onderThema) (hasPrefix $stuk `<h4 id="voorschrift`) -}}
+    {{- if $verhoogd -}}
+      {{- $stuk = replaceRE `(?s)^<h4(.*?)</h4>` `<h3${1}</h3>` $stuk 1 -}}
+    {{- end -}}
+  {{- else if and (eq $niveau 5) $verhoogd -}}
+    {{- $stuk = replaceRE `(?s)^<h5(.*?)</h5>` `<h4${1}</h4>` $stuk 1 -}}
+  {{- end -}}
+  {{- $uit = print $uit $stuk -}}
+{{- end -}}
+{{- return $uit -}}

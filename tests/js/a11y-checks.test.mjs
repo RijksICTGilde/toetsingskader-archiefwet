@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { parseHTML } from 'linkedom'
 import {
   zwevendeVoetnootFouten, korteRefTermFouten,
-  legeAltFouten, zonderHash, kopvolgordeFouten, dubbeleIdFouten, lijstTypeFouten,
+  legeAltFouten, zonderHash, kopvolgordeFouten, normKopvolgordeFouten, dubbeleIdFouten, lijstTypeFouten,
 } from '../../scripts/a11y-checks.mjs'
 
 const dom = (body) => parseHTML(`<!DOCTYPE html><html><body>${body}</body></html>`).document
@@ -94,6 +94,33 @@ test('kopvolgorde: een tweede h1 is een fout, een derde telt niet nog eens mee',
   const fouten = kopvolgordeFouten(dom('<h1>A</h1><h1>B</h1><h1>C</h1>'))
   assert.equal(fouten.length, 1)
   assert.match(fouten[0], /meer dan één <h1>/)
+})
+
+// --- Kopvolgorde op de normpagina's (issue #151) ------------------------------
+
+const norm = (body) => dom(`<article class="norm"><header><h1>2. Overzicht</h1></header><div class="article-text">${body}</div></article>`)
+
+test('normpagina: h2 Voorschriften direct gevolgd door h4 Voorschrift is een fout', () => {
+  const fouten = normKopvolgordeFouten(norm('<h2 id="voorschriften">Voorschriften</h2><h4 id="voorschrift">Voorschrift 2.1</h4><h5 id="criteria">Criteria</h5>'))
+  assert.equal(fouten.length, 1)
+  assert.match(fouten[0], /h2 → h4 .*Voorschrift 2\.1/)
+})
+
+test('normpagina: voorschrift als h3 met Criteria en Indicatoren als h4 is goed', () => {
+  const html = '<h2 id="voorschriften">Voorschriften</h2><h3 id="voorschrift">Voorschrift 2.1</h3><h4 id="criteria">Criteria</h4>'
+    + '<h4 id="indicator">Indicator</h4><h3 id="voorschrift-1">Voorschrift 2.2</h3><h2 id="reikwijdte">Reikwijdte</h2>'
+  assert.deepEqual(normKopvolgordeFouten(norm(html)), [])
+})
+
+test('normpagina: onder een h3-thema blijft het voorschrift h4 met h5 eronder', () => {
+  // Zoals norm 4: het eerste voorschrift staat vóór het eerste thema.
+  const html = '<h2 id="voorschriften">Voorschriften</h2><h3 id="voorschrift">Voorschrift 4.1</h3><h4 id="criteria">Criteria</h4>'
+    + '<h3 id="alle-documenten">Alle documenten</h3><h4 id="voorschrift-1">Voorschrift 4.2</h4><h5 id="criterium">Criterium</h5>'
+  assert.deepEqual(normKopvolgordeFouten(norm(html)), [])
+})
+
+test('normpagina: alleen pagina’s met article.norm tellen mee', () => {
+  assert.deepEqual(normKopvolgordeFouten(dom('<h1>Over</h1><h2>Kop</h2><h4>Sprong</h4>')), [])
 })
 
 test('dubbele id: geprefixte ankers per norm botsen niet', () => {
