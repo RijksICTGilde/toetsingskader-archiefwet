@@ -15,6 +15,22 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+### Opgelost
+
+- De site is weer te openen. In 1.1.1 stuurde
+  toetsingskader.inspectie-oe.nl/archiefwet/ door naar zichzelf, zodat de
+  browser na een reeks doorverwijzingen opgaf. De doorverwijzing van de root
+  naar /archiefwet/ is er voorlopig weer uit; de site staat daardoor weer op
+  beide adressen.
+
+### Techniek
+
+- Revert van #152. De route voor `/archiefwet` haalt het pad nog weg, dus
+  kwam `/archiefwet/` bij nginx binnen als `/` en ging met een 301 terug naar
+  `/archiefwet/`: een lus. Productie is op 30 november 2026 met een rerun van
+  de deploy-job van v1.1.0 teruggezet. #152 kan terug zodra de route het pad
+  doorgeeft.
+
 ## [1.1.1] - 2026-11-30
 
 ### Gewijzigd
