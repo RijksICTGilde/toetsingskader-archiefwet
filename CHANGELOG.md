@@ -15,6 +15,11 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+### Opgelost
+
+- Een schermlezer noemt het diagram op de pagina Samenhang ook op een smal
+  scherm bij naam, en zegt niet meer alleen "figuur".
+
 ## [1.1.1] - 2026-11-30
 
 ### Gewijzigd
