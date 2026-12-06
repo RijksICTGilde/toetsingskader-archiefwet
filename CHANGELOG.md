@@ -17,8 +17,8 @@ raakt, staat onder **Techniek**.
 
 ### Opgelost
 
-- Een schermlezer noemt het diagram op de pagina Samenhang ook op een smal
-  scherm bij naam, en zegt niet meer alleen "figuur".
+- Het diagram op de pagina Samenhang heeft een naam voor schermlezers. Op een
+  smal scherm, waar je het opzij schuift, zei een schermlezer alleen "figuur".
 
 ## [1.1.1] - 2026-11-30
 
