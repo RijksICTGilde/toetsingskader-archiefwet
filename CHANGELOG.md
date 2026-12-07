@@ -19,6 +19,10 @@ raakt, staat onder **Techniek**.
 
 - Het diagram op de pagina Samenhang heeft een naam voor schermlezers. Op een
   smal scherm, waar je het opzij schuift, zei een schermlezer alleen "figuur".
+- Bij de begrippen Document, Passende maatregelen en risicobenadering, en
+  Aangrijpingspunt gaan de bronlinks van de memorie van toelichting nu naar de
+  memorie van toelichting (Kamerstuk 35968, nr. 3) en niet meer naar het
+  wetsvoorstel (nr. 2).
 
 ## [1.1.1] - 2026-11-30
 
