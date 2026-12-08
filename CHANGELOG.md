@@ -15,6 +15,8 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-08
+
 ### Opgelost
 
 - Het diagram op de pagina Samenhang heeft een naam voor schermlezers. Op een
@@ -25,6 +27,14 @@ raakt, staat onder **Techniek**.
   wetsvoorstel (nr. 2).
 - Bij Aangrijpingspunt heeft de nota van toelichting bij het Archiefbesluit
   een eigen link in de bronvermelding.
+- Het zoekveld heeft een eigen rand. Zonder focus was het alleen aan het
+  vergrootglas en de voorbeeldtekst te herkennen.
+
+### Techniek
+
+- Theme naar hugo-theme-rijksoverheid v0.4.1: rand om het zoekveld
+  (`--color-border-strong`, WCAG 1.4.11) en 1.5rem in plaats van 2.5rem tussen
+  het kruimelpad en de rest van de voet vanaf 700px.
 
 ## [1.1.1] - 2026-11-30
 
@@ -808,7 +818,8 @@ raakt, staat onder **Techniek**.
   (`docs/training-contentbeheer.html`).
 - Eerste versie van het Toetsingskader Archiefwet als publieke Hugo-site.
 
-[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.2
 [1.1.1]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.0
 [1.0.4]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.4
