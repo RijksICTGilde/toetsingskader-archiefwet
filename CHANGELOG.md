@@ -15,6 +15,26 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-10
+
+### Opgelost
+
+- Elk zoekresultaat is met Tab te bereiken. Alleen het eerste stond in de
+  Tab-volgorde; de rest was alleen met de pijltjestoetsen te bereiken, en
+  hulpsoftware meldde die bediening niet.
+- De knop Naar boven houdt bij focus zijn kleur; de focusring is de aanduiding.
+  In donker wisselde hij van lichtblauw naar lichtgrijs.
+- Na de link "Ga naar de inhoud" zegt een schermlezer "Inhoud" en niet alleen
+  "hoofdgebied".
+
+### Techniek
+
+- Theme naar hugo-theme-rijksoverheid v0.4.2: zoekresultaten in de
+  Tab-volgorde (WCAG 4.1.2), vulling van Naar boven gelijk bij focus (WCAG
+  1.4.11), `<main aria-label="Inhoud">`, en kaarten lezen de beschrijving via
+  `.Description` (Hugo 0.172). Het toetsingskader heeft geen eigen
+  `baseof.html`, dus voor "Overstappen" hoeft niets.
+
 ## [1.1.2] - 2026-12-08
 
 ### Opgelost
@@ -818,7 +838,8 @@ raakt, staat onder **Techniek**.
   (`docs/training-contentbeheer.html`).
 - Eerste versie van het Toetsingskader Archiefwet als publieke Hugo-site.
 
-[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.3
 [1.1.2]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.2
 [1.1.1]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.0
