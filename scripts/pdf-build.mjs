@@ -184,6 +184,8 @@ if (bestanden.length === 0) {
 // schrijven) normaliseert scripts/pdf-html.mjs in de PDF-tags; dat wordt hier
 // gemeld, zodat zichtbaar blijft waar de boom van de content afwijkt. Net zo
 // de thema's die in de PDF een alinea worden (themasAlsAlinea, #172).
+const kort = (tekst) => (tekst.length > 60 ? tekst.slice(0, 60) + '…' : tekst)
+
 function structuurFouten(data) {
   const fouten = []
   const normen = data.kind === 'kader' ? data.normen : [data]
@@ -200,7 +202,7 @@ function structuurFouten(data) {
     const synth = norm.kern_html ? '<p id="kern"></p>' : ''
     const { document } = parseHTML(`<!DOCTYPE html><html><body><h1>x</h1>${synth}${norm.body_html || ''}</body></html>`)
     for (const f of kopvolgordeFouten(document)) console.warn(`  norm ${norm.norm_id}: ${f} — in de PDF genormaliseerd naar één niveau dieper`)
-    for (const h of themasAlsAlinea(document)) console.warn(`  norm ${norm.norm_id}: thema "${h.textContent.trim().slice(0, 60)}…" staat na een voorschrift zonder thema — in de PDF een vette alinea in plaats van een kop (#172)`)
+    for (const h of themasAlsAlinea(document)) console.warn(`  norm ${norm.norm_id}: thema "${kort(h.textContent.trim())}" staat na een voorschrift zonder thema — in de PDF een vette alinea in plaats van een kop (#172)`)
     for (const id of dubbeleIdFouten(document)) fouten.push(`norm ${norm.norm_id}: dubbel anker "${id}"`)
   }
   return fouten
