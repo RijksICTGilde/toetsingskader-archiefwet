@@ -21,8 +21,9 @@ raakt, staat onder **Techniek**.
   norm 4 op hetzelfde kopniveau. Voorschrift 4.1 stond een niveau hoger dan de
   voorschriften 4.2 tot en met 4.4, en wie met een schermlezer van kop naar kop
   ging, kon denken dat die eronder vielen. De drie zinnen die in norm 4 een
-  groep voorschriften inleiden ("Alle documenten … zijn voorzien van de
-  volgende metadata …") staan in de PDF nu als vette alinea, niet als kop. Op de
+  groep voorschriften inleiden (zoals "Alle documenten, ongeacht de
+  bewaartermijn, zijn voorzien van de volgende metadata …") staan in de PDF nu
+  als vette alinea, niet als kop. Op de
   website verandert niets.
 
 ## [1.1.3] - 2026-12-10

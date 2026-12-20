@@ -115,11 +115,15 @@ test('voorschriften van één norm staan op één kopniveau, ook als er een them
     alinea: (runs, o) => opgeslagen.push(['alinea', runs, o]),
     kop: () => {}, bladwijzer: () => {}, citaat: () => {}, lijst: () => {},
   }
-  schrijfNorm(nep, { ...DATA, body_html: NORM_GEMENGD }, { siteUrl: DATA.site_url })
-  const thema = opgeslagen.find(([naam, runs]) => naam === 'alinea' && runs.some((r) => r.text?.includes('volgende metadata')))
-  assert.ok(thema, 'het thema staat als alinea in de pdf')
-  assert.ok(thema[1].every((r) => r.bold), 'de alinea van het thema is vet')
-  assert.ok(thema[2]?.id?.endsWith('alle-documenten'), 'het anker van het thema blijft')
+  // Als losse norm en als deel van het kader (een niveau dieper, ankers met prefix).
+  for (const [opties, anker] of [[{}, 'alle-documenten'], [{ kopShift: 1, prefix: 'n4-' }, 'n4-alle-documenten']]) {
+    opgeslagen.length = 0
+    schrijfNorm(nep, { ...DATA, body_html: NORM_GEMENGD }, { siteUrl: DATA.site_url, ...opties })
+    const thema = opgeslagen.find(([naam, runs]) => naam === 'alinea' && runs.some((r) => r.text?.includes('volgende metadata')))
+    assert.ok(thema, 'het thema staat als alinea in de pdf')
+    assert.ok(thema[1].every((r) => r.bold), 'de alinea van het thema is vet')
+    assert.equal(thema[2]?.id, anker, 'het anker van het thema blijft')
+  }
 })
 
 test('een norm waarin elk voorschrift onder een thema staat, houdt het thema als kop', async () => {

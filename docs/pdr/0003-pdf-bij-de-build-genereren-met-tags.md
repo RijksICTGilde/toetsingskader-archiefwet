@@ -313,7 +313,11 @@ Wat dat verandert:
   schrijven `## Voorschriften` → `#### Voorschrift` zonder tussenkop, en dat
   staat woord voor woord op de site. De walker normaliseert het niveau alleen
   in de PDF-tag (H2 → H3 in plaats van H4; de opmaak blijft die van het
-  oorspronkelijke niveau) en de build meldt waar dat gebeurt.
+  oorspronkelijke niveau) en de build meldt waar dat gebeurt. Staat in een
+  sectie een voorschrift vóór het eerste `###`-thema (norm 4), dan worden de
+  thema's in de PDF een vette alinea in plaats van een kop. Anders kwamen de
+  voorschriften van één norm op twee niveaus, en gelijk trekken met de thema's
+  als kop zou een niveau overslaan (#172).
 * De **inhoudsopgave met paginanummers** en de **bladwijzers** blijven; de
   nummers komen uit een tweede opbouw in geheugen in plaats van een tweede
   Chromium-doorloop.

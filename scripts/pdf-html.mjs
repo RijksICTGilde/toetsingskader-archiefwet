@@ -325,19 +325,19 @@ export function schrijfNorm(pdf, data, opties) {
   // onder een thema staat (norm 1), houdt de thema's als kop.
   const themaAlsAlinea = new Set()
   {
-    let sectie = null
+    let kopSectie = null
     const sluit = () => {
-      if (sectie && sectie.losVoorschrift) for (const h of sectie.themas) themaAlsAlinea.add(h)
+      if (kopSectie && kopSectie.losVoorschrift) for (const h of kopSectie.themas) themaAlsAlinea.add(h)
     }
     for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
       const niveau = Number(h.tagName[1])
       if (niveau <= 2) {
         sluit()
-        sectie = { losVoorschrift: false, themas: [] }
-      } else if (sectie && niveau === 3) {
-        sectie.themas.push(h)
-      } else if (sectie && niveau === 4 && sectie.themas.length === 0) {
-        sectie.losVoorschrift = true
+        kopSectie = { losVoorschrift: false, themas: [] }
+      } else if (kopSectie && niveau === 3) {
+        kopSectie.themas.push(h)
+      } else if (kopSectie && niveau === 4 && kopSectie.themas.length === 0) {
+        kopSectie.losVoorschrift = true
       }
     }
     sluit()
