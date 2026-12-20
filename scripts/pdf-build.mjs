@@ -22,7 +22,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseHTML } from 'linkedom'
 import { TaggedPdf, laadFonts, laadBriefhoofd } from './pdf-tagged.mjs'
-import { schrijfNorm, ankersVan } from './pdf-html.mjs'
+import { schrijfNorm, ankersVan, themasAlsAlinea } from './pdf-html.mjs'
 import { kopvolgordeFouten, dubbeleIdFouten } from './a11y-checks.mjs'
 
 const root = process.argv[2] || 'public'
@@ -182,7 +182,8 @@ if (bestanden.length === 0) {
 // is fataal: verwijzingen landen dan op de verkeerde bron. Een overgeslagen
 // kopniveau (`## Voorschriften` → `#### Voorschrift`, zoals de normbladen het
 // schrijven) normaliseert scripts/pdf-html.mjs in de PDF-tags; dat wordt hier
-// gemeld, zodat zichtbaar blijft waar de boom van de content afwijkt.
+// gemeld, zodat zichtbaar blijft waar de boom van de content afwijkt. Net zo
+// de thema's die in de PDF een alinea worden (themasAlsAlinea, #172).
 function structuurFouten(data) {
   const fouten = []
   const normen = data.kind === 'kader' ? data.normen : [data]
@@ -199,6 +200,7 @@ function structuurFouten(data) {
     const synth = norm.kern_html ? '<p id="kern"></p>' : ''
     const { document } = parseHTML(`<!DOCTYPE html><html><body><h1>x</h1>${synth}${norm.body_html || ''}</body></html>`)
     for (const f of kopvolgordeFouten(document)) console.warn(`  norm ${norm.norm_id}: ${f} — in de PDF genormaliseerd naar één niveau dieper`)
+    for (const h of themasAlsAlinea(document)) console.warn(`  norm ${norm.norm_id}: thema "${h.textContent.trim().slice(0, 60)}…" staat na een voorschrift zonder thema — in de PDF een vette alinea in plaats van een kop (#172)`)
     for (const id of dubbeleIdFouten(document)) fouten.push(`norm ${norm.norm_id}: dubbel anker "${id}"`)
   }
   return fouten

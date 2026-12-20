@@ -4,7 +4,7 @@ Datum: 2026-08-13
 
 ## Status
 
-Geaccepteerd. Gewijzigd op 31 augustus 2026: de PDF wordt gemaakt met pdfkit in plaats van met Chromium.
+Geaccepteerd. Gewijzigd op 31 augustus 2026: de PDF wordt gemaakt met pdfkit in plaats van met Chromium. Aangevuld op 20 december 2026: thema's na een voorschrift zonder thema worden in de PDF een alinea (#172).
 
 ## Besluit
 

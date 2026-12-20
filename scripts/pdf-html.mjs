@@ -265,6 +265,38 @@ export function lijstItems(lijstEl, ctx) {
  *                sectie     structuurelement om in te schrijven (kader)
  *                bladwijzer outline-ouder voor de subkoppen
  */
+/**
+ * Thema's die in de PDF een alinea worden (#172). In norm 4 staat Voorschrift
+ * 4.1 vóór het eerste `###`-thema en staan de andere voorschriften eronder.
+ * Als kop zou het thema de voorschriften op twee niveaus zetten (H3 en H4), en
+ * gelijk trekken kan niet: dan sprong 4.1 van H2 naar H4. In een sectie met een
+ * voorschrift vóór het eerste thema wordt het thema daarom een vette alinea,
+ * met zijn anker. Een sectie waarin elk voorschrift onder een thema staat
+ * (norm 1), houdt de thema's als kop. Alleen een h4 die met "Voorschrift"
+ * begint telt: een andere h4 vóór een h3 maakt van niets een alinea.
+ * pdf-build.mjs meldt waar het gebeurt.
+ */
+export function themasAlsAlinea(document) {
+  const themas = new Set()
+  let kopSectie = null
+  const sluit = () => {
+    if (kopSectie && kopSectie.losVoorschrift) for (const h of kopSectie.themas) themas.add(h)
+  }
+  for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+    const niveau = Number(h.tagName[1])
+    if (niveau <= 2) {
+      sluit()
+      kopSectie = { losVoorschrift: false, themas: [] }
+    } else if (kopSectie && niveau === 3) {
+      kopSectie.themas.push(h)
+    } else if (kopSectie && niveau === 4 && kopSectie.themas.length === 0 && /^Voorschrift\b/.test(h.textContent.trim())) {
+      kopSectie.losVoorschrift = true
+    }
+  }
+  sluit()
+  return themas
+}
+
 export function schrijfNorm(pdf, data, opties) {
   const { prefix = '', kopShift = 0, siteUrl, paginaUrl, sectie, bladwijzer, normDests } = opties
   const ctx = { prefix, siteUrl, basisUrl: paginaUrl || siteUrl, normDests, eigenAnkers: ankersVan(data), bronnen: bronTeksten(data.body_html) }
@@ -316,32 +348,7 @@ export function schrijfNorm(pdf, data, opties) {
   // hoger niveau vergeet de diepere mappings, want daaronder begint de telling
   // opnieuw.
   const tagVoor = new Map()
-  // Thema's die een alinea worden (#172). In norm 4 staat Voorschrift 4.1 vóór
-  // het eerste `###`-thema en staan de andere voorschriften eronder. Als kop
-  // zou het thema de voorschriften op twee niveaus zetten (H3 en H4), en
-  // gelijk trekken kan niet: dan sprong 4.1 van H2 naar H4. In zo'n sectie
-  // (een voorschrift vóór het eerste thema, en daarna thema's) wordt het thema
-  // daarom een vette alinea, met zijn anker. Een sectie waarin elk voorschrift
-  // onder een thema staat (norm 1), houdt de thema's als kop.
-  const themaAlsAlinea = new Set()
-  {
-    let kopSectie = null
-    const sluit = () => {
-      if (kopSectie && kopSectie.losVoorschrift) for (const h of kopSectie.themas) themaAlsAlinea.add(h)
-    }
-    for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-      const niveau = Number(h.tagName[1])
-      if (niveau <= 2) {
-        sluit()
-        kopSectie = { losVoorschrift: false, themas: [] }
-      } else if (kopSectie && niveau === 3) {
-        kopSectie.themas.push(h)
-      } else if (kopSectie && niveau === 4 && kopSectie.themas.length === 0) {
-        kopSectie.losVoorschrift = true
-      }
-    }
-    sluit()
-  }
+  const themaAlsAlinea = themasAlsAlinea(document)
   let vorigTag = 1 + kopShift // de documenttitel (of de normtitel in het kader)
   const heeftBlokkinderen = (el) => [...el.children].some((k) => BLOK_RE.test(k.tagName))
   // Kinderen van body of van een wrapper verwerken met een buffer voor kale
