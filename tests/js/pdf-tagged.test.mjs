@@ -80,6 +80,56 @@ test('structuurboom: koppen, alinea’s, echte (geneste) lijsten, geen kern-kop'
   assert.equal(t['/LBody'], 6, JSON.stringify(t))
 })
 
+// Norm 4: Voorschrift 4.1 staat vóór het eerste ###-thema, de rest eronder.
+// Kopjes zouden de voorschriften dan op twee niveaus zetten (H3 en H4); daarom
+// worden de thema's in zo'n norm een vette inleidende alinea (#172).
+const NORM_GEMENGD = `
+<h2 id="voorschriften">Voorschriften</h2>
+<h4 id="voorschrift">Voorschrift 4.1</h4>
+<p>Algemeen voorschrift.</p>
+<h5 id="criteria">Criteria</h5>
+<ul><li>Eerste.</li></ul>
+<h3 id="alle-documenten">Alle documenten zijn voorzien van de volgende metadata:</h3>
+<h4 id="voorschrift-1">Voorschrift 4.2</h4>
+<p>Metadata.</p>
+<h5 id="criterium">Criterium</h5>
+<ul><li>Tweede.</li></ul>`
+
+// Norm 1: elk voorschrift staat onder een thema; daar blijft het thema een kop.
+const NORM_THEMAS = `
+<h2 id="voorschriften">Voorschriften</h2>
+<h3 id="besturing">Besturing</h3>
+<h4 id="voorschrift">Voorschrift 1.1</h4>
+<p>Tekst.</p>
+<h5 id="criteria">Criteria</h5>
+<ul><li>Eerste.</li></ul>`
+
+test('voorschriften van één norm staan op één kopniveau, ook als er een thema tussen staat (#172)', async () => {
+  const { doc } = await bouw({ ...DATA, body_html: NORM_GEMENGD })
+  const t = structTelling(doc)
+  assert.equal(t['/H3'], 2, `beide voorschriften H3: ${JSON.stringify(t)}`)
+  assert.equal(t['/H4'], 2, `criteria eronder H4: ${JSON.stringify(t)}`)
+  assert.equal(t['/H5'], undefined, `geen H5: ${JSON.stringify(t)}`)
+  const opgeslagen = []
+  const nep = {
+    alinea: (runs, o) => opgeslagen.push(['alinea', runs, o]),
+    kop: () => {}, bladwijzer: () => {}, citaat: () => {}, lijst: () => {},
+  }
+  schrijfNorm(nep, { ...DATA, body_html: NORM_GEMENGD }, { siteUrl: DATA.site_url })
+  const thema = opgeslagen.find(([naam, runs]) => naam === 'alinea' && runs.some((r) => r.text?.includes('volgende metadata')))
+  assert.ok(thema, 'het thema staat als alinea in de pdf')
+  assert.ok(thema[1].every((r) => r.bold), 'de alinea van het thema is vet')
+  assert.ok(thema[2]?.id?.endsWith('alle-documenten'), 'het anker van het thema blijft')
+})
+
+test('een norm waarin elk voorschrift onder een thema staat, houdt het thema als kop', async () => {
+  const { doc } = await bouw({ ...DATA, body_html: NORM_THEMAS })
+  const t = structTelling(doc)
+  assert.equal(t['/H3'], 1, `thema H3: ${JSON.stringify(t)}`)
+  assert.equal(t['/H4'], 1, `voorschrift H4: ${JSON.stringify(t)}`)
+  assert.equal(t['/H5'], 1, `criteria H5: ${JSON.stringify(t)}`)
+})
+
 test('links zijn Link-structuurelementen met OBJR, en lopen niet door in de volgende run', async () => {
   const { bytes, doc } = await bouw()
   const t = structTelling(doc)

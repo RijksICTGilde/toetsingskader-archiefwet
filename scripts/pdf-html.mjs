@@ -316,6 +316,32 @@ export function schrijfNorm(pdf, data, opties) {
   // hoger niveau vergeet de diepere mappings, want daaronder begint de telling
   // opnieuw.
   const tagVoor = new Map()
+  // Thema's die een alinea worden (#172). In norm 4 staat Voorschrift 4.1 vóór
+  // het eerste `###`-thema en staan de andere voorschriften eronder. Als kop
+  // zou het thema de voorschriften op twee niveaus zetten (H3 en H4), en
+  // gelijk trekken kan niet: dan sprong 4.1 van H2 naar H4. In zo'n sectie
+  // (een voorschrift vóór het eerste thema, en daarna thema's) wordt het thema
+  // daarom een vette alinea, met zijn anker. Een sectie waarin elk voorschrift
+  // onder een thema staat (norm 1), houdt de thema's als kop.
+  const themaAlsAlinea = new Set()
+  {
+    let sectie = null
+    const sluit = () => {
+      if (sectie && sectie.losVoorschrift) for (const h of sectie.themas) themaAlsAlinea.add(h)
+    }
+    for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+      const niveau = Number(h.tagName[1])
+      if (niveau <= 2) {
+        sluit()
+        sectie = { losVoorschrift: false, themas: [] }
+      } else if (sectie && niveau === 3) {
+        sectie.themas.push(h)
+      } else if (sectie && niveau === 4 && sectie.themas.length === 0) {
+        sectie.losVoorschrift = true
+      }
+    }
+    sluit()
+  }
   let vorigTag = 1 + kopShift // de documenttitel (of de normtitel in het kader)
   const heeftBlokkinderen = (el) => [...el.children].some((k) => BLOK_RE.test(k.tagName))
   // Kinderen van body of van een wrapper verwerken met een buffer voor kale
@@ -343,7 +369,11 @@ export function schrijfNorm(pdf, data, opties) {
   const verwerk = (el) => {
     const tag = el.tagName.toLowerCase()
     const m = tag.match(/^h([1-6])$/)
-    if (m) {
+    if (m && themaAlsAlinea.has(el)) {
+      const id = el.getAttribute('id')
+      const runs = runsVan(el, ctx, { bold: true })
+      if (runs.length) pdf.alinea(runs, { ouder: sectie, id: id ? prefix + id : undefined })
+    } else if (m) {
       // Ook h1 (de validator verbiedt hem in normteksten, maar stil een
       // alinea van een kop maken mag nooit) en geklemd op H2–H6: PDF 1.7 kent
       // geen H7, en onder de documenttitel begint de body op H2.
