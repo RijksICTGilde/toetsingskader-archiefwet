@@ -15,6 +15,23 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+### Opgelost
+
+- In de PDF van norm 4 en van het volledige kader staan alle voorschriften van
+  norm 4 op hetzelfde kopniveau. Voorschrift 4.1 stond een niveau hoger dan de
+  voorschriften 4.2 tot en met 4.4, en wie met een schermlezer van kop naar kop
+  ging, kon die voor ondergeschikt houden of overslaan. De drie zinnen die in
+  norm 4 elk een voorschrift inleiden (zoals "Alle documenten, ongeacht de
+  bewaartermijn, zijn voorzien van de volgende metadata …") staan in de PDF nu
+  als vette alinea, niet als kop. Op de website verandert niets.
+
+### Techniek
+
+- `scripts/pdf-html.mjs`: `themasAlsAlinea` maakt van een `###`-thema een vette
+  alinea als in dezelfde sectie een voorschrift vóór het eerste thema staat.
+  `scripts/pdf-build.mjs` meldt waar dat gebeurt. PDR 0003 legt de
+  uitzondering vast.
+
 ## [1.1.3] - 2026-12-10
 
 ### Opgelost
