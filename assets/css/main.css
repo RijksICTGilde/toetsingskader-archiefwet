@@ -23,8 +23,12 @@
   font-size: 0.875rem;
 }
 
-/* Norm page: project-specifieke decoratie op de markdown-body. De koppen zijn
-   gewone h2 t/m h5, dus scopen via .norm + heading-ids. */
+/* Norm page: project-specifieke decoratie op de markdown-body. Scopen via
+   .norm + heading-ids. Een voorschrift is h3 of h4 en zijn Criteria en
+   Indicatoren h4 of h5: zonder h3-thema erboven zet
+   _partials/kopniveaus-voorschriften.html ze een niveau hoger (issue #151).
+   De selectors hieronder hangen daarom niet aan het niveau, zodat beide
+   varianten er hetzelfde uitzien. */
 
 /* Voorschriften-kop met accentlijn. Het id volgt de koptekst, dus deze
    selector hoort bij '## Voorschriften' in content/normen/*.md. */
@@ -33,48 +37,83 @@
   padding-block-end: 0.5rem;
 }
 
-/* Nieuw thema (h3): ruimte + scheidingslijn, behalve het eerste. */
-.norm h3 {
+/* Nieuw thema: ruimte + scheidingslijn, behalve het eerste. Een thema is een h3
+   zonder voorschrift-id (norm 1) of een vette alinea .norm-thema (norm 4, waar
+   een voorschrift vóór het eerste thema staat). */
+.norm :is(h3:not([id^="voorschrift"]), .norm-thema) {
+  margin-block-start: 1.5rem;
+}
+
+.norm h3:not([id^="voorschrift"]) ~ h3:not([id^="voorschrift"]),
+.norm .norm-thema ~ .norm-thema {
   margin-block-start: 2.5rem;
   padding-block-start: 1.25rem;
   border-block-start: 1px solid var(--color-border);
 }
 
-.norm h3:first-of-type {
-  margin-block-start: 1.5rem;
-  padding-block-start: 0;
-  border-block-start: none;
+/* Geen kop, dus ook niet de lettergrootte van een kop: wat eruitziet als een
+   kop, moet er een zijn (WCAG 1.3.1). De PDF doet hetzelfde. */
+.norm .norm-thema {
+  font-weight: 700;
 }
 
-/* Alleen het Voorschrift is de blauwe accent-kop; h2 en h3 blijven donker. */
-.norm h4[id^="voorschrift"] {
+/* Alleen het Voorschrift is de blauwe accent-kop; h2 en het thema blijven
+   donker. De lettergrootte is die van een h4 uit het thema (base.css en
+   components/print.css), ook als het voorschrift een h3 is. */
+.norm :is(h3, h4)[id^="voorschrift"] {
   color: var(--color-primary);
   padding-block-start: 0.75rem;
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Het eerste voorschrift na een thema (h3) of direct na '## Voorschriften'
+.norm h3[id^="voorschrift"] {
+  font-size: 1.4rem;
+}
+
+@media print {
+  .norm h3[id^="voorschrift"] {
+    font-size: 1.05rem;
+  }
+
+  .norm .norm-thema {
+    break-after: avoid;
+  }
+}
+
+/* Het eerste voorschrift na een thema of direct na '## Voorschriften'
    krijgt geen scheidingslijn: die staat er al. De meeste normbladen groeperen
    niet, dus zonder de h2-variant kreeg het eerste voorschrift een dubbele lijn. */
 .norm h3 + h4[id^="voorschrift"],
-.norm h2#voorschriften + h4[id^="voorschrift"] {
+.norm .norm-thema + h3[id^="voorschrift"],
+.norm h2#voorschriften + :is(h3, h4)[id^="voorschrift"] {
   border-block-start: none;
   padding-block-start: 0;
 }
 
-/* Criteria en Indicatoren zijn sub-items (h5): kleiner en ingesprongen. Margin
-   i.p.v. padding, anders verspringen de lijst-bullets. De prefixen dekken zowel
-   enkelvoud als meervoud ("criterium"/"criteria", "indicator"/"indicatoren"),
-   want de koppen volgen het normblad. */
-.norm h5[id^="criteri"],
-.norm h5[id^="indicator"] {
+/* Het thema zet `h2 + h3` op 1rem; een voorschrift direct onder
+   '## Voorschriften' hield als h4 de gewone 2rem. */
+.norm h2#voorschriften + h3[id^="voorschrift"] {
+  margin-block-start: 2rem;
+}
+
+/* Zoals `h3 + h4` in het thema: een voorschrift hoort bij de zin erboven. */
+.norm .norm-thema + h3[id^="voorschrift"] {
+  margin-block-start: 1rem;
+}
+
+/* Criteria en Indicatoren zijn sub-items (h4 of h5): kleiner en ingesprongen.
+   Margin i.p.v. padding, anders verspringen de lijst-bullets. De prefixen dekken
+   zowel enkelvoud als meervoud ("criterium"/"criteria", "indicator"/
+   "indicatoren"), want de koppen volgen het normblad. */
+.norm :is(h4, h5)[id^="criteri"],
+.norm :is(h4, h5)[id^="indicator"] {
   font-size: 1.15rem;
 }
 
-.norm h5[id^="criteri"],
-.norm h5[id^="indicator"],
-.norm h5[id^="criteri"] + *,
-.norm h5[id^="indicator"] + * {
+.norm :is(h4, h5)[id^="criteri"],
+.norm :is(h4, h5)[id^="indicator"],
+.norm :is(h4, h5)[id^="criteri"] + *,
+.norm :is(h4, h5)[id^="indicator"] + * {
   margin-inline-start: 1rem;
 }
 
