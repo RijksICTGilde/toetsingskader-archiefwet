@@ -8,11 +8,15 @@
   niveau (WCAG 1.3.1). Daarom hier, na het nummeren:
 
   - een voorschrift-h4 die niet onder een h3 staat, wordt een h3;
-  - de h5's van zo'n voorschrift (Criteria, Indicatoren) worden een h4.
+  - de h5's van zo'n voorschrift (Criteria, Indicatoren) worden een h4;
+  - staat er in dezelfde h2-sectie een voorschrift vóór het eerste h3-thema
+    (norm 4), dan worden de thema's een alinea (p.norm-thema) met hun id. Als kop
+    zetten ze de voorschriften van één norm op twee niveaus (#172).
 
-  Onder een h3-thema (norm 1, norm 4 vanaf het tweede voorschrift) blijft het
-  h4 en h5. De ids blijven gelijk, en de opmaak hangt in assets/css/main.css
-  niet aan het niveau. Dezelfde regel staat voor de PDF in scripts/pdf-html.mjs;
+  Staat elk voorschrift onder een h3-thema (norm 1), dan blijft het h4 en h5.
+  De ids blijven gelijk, en de opmaak hangt in assets/css/main.css niet aan het
+  niveau. Dezelfde regels staan voor de PDF in scripts/pdf-html.mjs (tagVoor en
+  themasAlsAlinea);
   de inhoudsopgave komt uit de Markdown-koppen (.Fragments) en verandert niet.
 
   Werkwijze: vóór elke openingstag van een kop een scheidingsteken zetten en
@@ -26,6 +30,7 @@
 {{- $uit := "" -}}
 {{- $onderThema := false -}}
 {{- $verhoogd := false -}}
+{{- $losVoorschrift := false -}}
 {{- range $stukken -}}
   {{- $stuk := . -}}
   {{- $niveau := 0 -}}
@@ -33,12 +38,18 @@
   {{- if and (ge $niveau 1) (le $niveau 2) -}}
     {{- $onderThema = false -}}
     {{- $verhoogd = false -}}
+    {{- $losVoorschrift = false -}}
   {{- else if eq $niveau 3 -}}
-    {{- $onderThema = true -}}
     {{- $verhoogd = false -}}
+    {{- if $losVoorschrift -}}
+      {{- $stuk = replaceRE `(?s)^<h3(.*?)</h3>` `<p class="norm-thema"${1}</p>` $stuk 1 -}}
+    {{- else -}}
+      {{- $onderThema = true -}}
+    {{- end -}}
   {{- else if eq $niveau 4 -}}
     {{- $verhoogd = and (not $onderThema) (hasPrefix $stuk `<h4 id="voorschrift`) -}}
     {{- if $verhoogd -}}
+      {{- $losVoorschrift = true -}}
       {{- $stuk = replaceRE `(?s)^<h4(.*?)</h4>` `<h3${1}</h3>` $stuk 1 -}}
     {{- end -}}
   {{- else if and (eq $niveau 5) $verhoogd -}}

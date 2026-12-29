@@ -23,7 +23,12 @@ raakt, staat onder **Techniek**.
   ging, kon die voor ondergeschikt houden of overslaan. De drie zinnen die in
   norm 4 elk een voorschrift inleiden (zoals "Alle documenten, ongeacht de
   bewaartermijn, zijn voorzien van de volgende metadata …") staan in de PDF nu
-  als vette alinea, niet als kop. Op de website verandert niets.
+  als vette alinea, niet als kop.
+- Op de pagina's van norm 2 tot en met 8 slaan de koppen onder Voorschriften
+  geen niveau meer over, en alle voorschriften van een norm staan op hetzelfde
+  niveau. Dat helpt wie met een schermlezer van kop naar kop gaat. In norm 4
+  zijn de drie zinnen die elk een voorschrift inleiden nu een vette alinea,
+  net als in de PDF. Verder zien de pagina's er hetzelfde uit.
 
 ### Techniek
 
@@ -31,6 +36,14 @@ raakt, staat onder **Techniek**.
   alinea als in dezelfde sectie een voorschrift vóór het eerste thema staat.
   `scripts/pdf-build.mjs` meldt waar dat gebeurt. PDR 0003 legt de
   uitzondering vast.
+- `_partials/kopniveaus-voorschriften.html` maakt van een `#### Voorschrift`
+  zonder `###`-thema erboven een `<h3>` en van zijn Criteria en Indicatoren een
+  `<h4>` (1.3.1, #151). Een thema na zo'n voorschrift wordt een
+  `<p class="norm-thema">`, dezelfde regel als `themasAlsAlinea` voor de PDF.
+  De Markdown, de ids, de inhoudsopgave en de PDF blijven gelijk; `main.css`
+  selecteert niveau-onafhankelijk. De a11y-scan meldt een overgeslagen
+  kopniveau en voorschriften op verschillende niveaus op een normpagina
+  (`normKopvolgordeFouten`).
 
 ## [1.1.3] - 2026-12-10
 

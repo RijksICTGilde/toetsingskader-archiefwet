@@ -37,18 +37,24 @@
   padding-block-end: 0.5rem;
 }
 
-/* Nieuw thema (h3): ruimte + scheidingslijn, behalve het eerste. Een h3 met een
-   voorschrift-id is geen thema. "Het eerste" was :first-of-type, maar in norm 4
-   staat sinds #151 een voorschrift-h3 vóór het eerste thema; vandaar de
-   ~-combinator, die alleen thema's telt. */
-.norm h3:not([id^="voorschrift"]) {
+/* Nieuw thema: ruimte + scheidingslijn, behalve het eerste. Een thema is een h3
+   zonder voorschrift-id (norm 1) of een vette alinea .norm-thema (norm 4, waar
+   een voorschrift vóór het eerste thema staat). */
+.norm :is(h3:not([id^="voorschrift"]), .norm-thema) {
   margin-block-start: 1.5rem;
 }
 
-.norm h3:not([id^="voorschrift"]) ~ h3:not([id^="voorschrift"]) {
+.norm h3:not([id^="voorschrift"]) ~ h3:not([id^="voorschrift"]),
+.norm .norm-thema ~ .norm-thema {
   margin-block-start: 2.5rem;
   padding-block-start: 1.25rem;
   border-block-start: 1px solid var(--color-border);
+}
+
+/* Geen kop, dus ook niet de lettergrootte van een kop: wat eruitziet als een
+   kop, moet er een zijn (WCAG 1.3.1). De PDF doet hetzelfde. */
+.norm .norm-thema {
+  font-weight: 700;
 }
 
 /* Alleen het Voorschrift is de blauwe accent-kop; h2 en het thema blijven
@@ -68,12 +74,17 @@
   .norm h3[id^="voorschrift"] {
     font-size: 1.05rem;
   }
+
+  .norm .norm-thema {
+    break-after: avoid;
+  }
 }
 
-/* Het eerste voorschrift na een thema (h3) of direct na '## Voorschriften'
+/* Het eerste voorschrift na een thema of direct na '## Voorschriften'
    krijgt geen scheidingslijn: die staat er al. De meeste normbladen groeperen
    niet, dus zonder de h2-variant kreeg het eerste voorschrift een dubbele lijn. */
 .norm h3 + h4[id^="voorschrift"],
+.norm .norm-thema + h3[id^="voorschrift"],
 .norm h2#voorschriften + :is(h3, h4)[id^="voorschrift"] {
   border-block-start: none;
   padding-block-start: 0;
@@ -83,6 +94,11 @@
    '## Voorschriften' hield als h4 de gewone 2rem. */
 .norm h2#voorschriften + h3[id^="voorschrift"] {
   margin-block-start: 2rem;
+}
+
+/* Zoals `h3 + h4` in het thema: een voorschrift hoort bij de zin erboven. */
+.norm .norm-thema + h3[id^="voorschrift"] {
+  margin-block-start: 1rem;
 }
 
 /* Criteria en Indicatoren zijn sub-items (h4 of h5): kleiner en ingesprongen.

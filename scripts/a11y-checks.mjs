@@ -103,9 +103,20 @@ const tekst = el => (el.textContent || '').trim().slice(0, 60)
 // trekt dat recht. Valt die stap weg, dan springt een normpagina weer van h2
 // "Voorschriften" naar h4 "Voorschrift", en wie met een schermlezer van kop naar
 // kop gaat, mist een niveau (WCAG 1.3.1). Alleen de normpagina's (article.norm):
-// daar is de regel ingevoerd.
+// daar is de regel ingevoerd. Ook staan alle voorschriften van een norm op
+// hetzelfde niveau: anders lijkt het ene voorschrift ondergeschikt aan het
+// andere (norm 4, #172).
 export function normKopvolgordeFouten(document) {
-  return document.querySelector('article.norm') ? kopvolgordeFouten(document) : []
+  const norm = document.querySelector('article.norm')
+  if (!norm) return []
+  const fouten = kopvolgordeFouten(document)
+  const voorschriften = [...norm.querySelectorAll('h3, h4, h5, h6')].filter((h) => /^Voorschrift\b/.test(h.textContent.trim()))
+  const afwijkend = voorschriften.find((h) => h.tagName !== voorschriften[0].tagName)
+  if (afwijkend) {
+    const naam = (h) => `"${h.textContent.trim()}" (${h.tagName.toLowerCase()})`
+    fouten.push(`voorschriften op verschillende kopniveaus: ${naam(voorschriften[0])} en ${naam(afwijkend)}`)
+  }
+  return fouten
 }
 
 // --- Dubbele id's -----------------------------------------------------------

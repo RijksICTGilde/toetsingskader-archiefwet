@@ -113,10 +113,19 @@ test('normpagina: voorschrift als h3 met Criteria en Indicatoren als h4 is goed'
 })
 
 test('normpagina: onder een h3-thema blijft het voorschrift h4 met h5 eronder', () => {
-  // Zoals norm 4: het eerste voorschrift staat vóór het eerste thema.
-  const html = '<h2 id="voorschriften">Voorschriften</h2><h3 id="voorschrift">Voorschrift 4.1</h3><h4 id="criteria">Criteria</h4>'
-    + '<h3 id="alle-documenten">Alle documenten</h3><h4 id="voorschrift-1">Voorschrift 4.2</h4><h5 id="criterium">Criterium</h5>'
+  // Zoals norm 1: elk voorschrift staat onder een thema.
+  const html = '<h2 id="voorschriften">Voorschriften</h2><h3 id="besturing">Besturing</h3><h4 id="voorschrift">Voorschrift 1.1</h4><h5 id="criteria">Criteria</h5>'
+    + '<h3 id="feitelijk-beheer">Feitelijk beheer</h3><h4 id="voorschrift-1">Voorschrift 1.2</h4><h5 id="criteria-1">Criteria</h5>'
   assert.deepEqual(normKopvolgordeFouten(norm(html)), [])
+})
+
+test('normpagina: voorschriften op verschillende kopniveaus is een fout (norm 4, #172)', () => {
+  const eerste = '<h2 id="voorschriften">Voorschriften</h2><h3 id="voorschrift">Voorschrift 4.1</h3><h4 id="criteria">Criteria</h4>'
+  const fouten = normKopvolgordeFouten(norm(`${eerste}<h3 id="alle-documenten">Alle documenten</h3><h4 id="voorschrift-1">Voorschrift 4.2</h4><h5 id="criterium">Criterium</h5>`))
+  assert.equal(fouten.length, 1)
+  assert.match(fouten[0], /Voorschrift 4\.1" \(h3\) en "Voorschrift 4\.2" \(h4\)/)
+  // Met het thema als alinea staan ze gelijk.
+  assert.deepEqual(normKopvolgordeFouten(norm(`${eerste}<p class="norm-thema" id="alle-documenten">Alle documenten</p><h3 id="voorschrift-1">Voorschrift 4.2</h3><h4 id="criterium">Criterium</h4>`)), [])
 })
 
 test('normpagina: alleen pagina’s met article.norm tellen mee', () => {

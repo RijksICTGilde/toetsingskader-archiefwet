@@ -62,7 +62,7 @@ for (const file of files) {
   // van de normpagina's zelf staat hieronder (issue #151).
   for (const fout of normKopvolgordeFouten(dom.window.document)) {
     total++
-    console.log(`${url} — kopvolgorde [moderate] 1x: kopniveau overgeslagen op een normpagina (WCAG 1.3.1)`)
+    console.log(`${url} — kopvolgorde [moderate] 1x: kopniveaus op een normpagina kloppen niet (WCAG 1.3.1)`)
     console.log(`    ${fout}; zie layouts/_partials/kopniveaus-voorschriften.html`)
   }
   for (const href of zwevendeVoetnootFouten(dom.window.document, url)) {
