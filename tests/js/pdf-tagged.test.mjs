@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PDFDocument, PDFDict, PDFName, decodePDFRawStream } from 'pdf-lib'
 import { TaggedPdf, laadFonts, laadBriefhoofd, linkBeschrijving, lijstLabel } from '../../scripts/pdf-tagged.mjs'
-import { schrijfNorm, runsVan, lijstItems, bronTeksten } from '../../scripts/pdf-html.mjs'
+import { schrijfNorm, runsVan, lijstItems, bronTeksten, themasAlsAlinea } from '../../scripts/pdf-html.mjs'
 import { parseHTML } from 'linkedom'
 
 const fonts = laadFonts()
@@ -78,6 +78,78 @@ test('structuurboom: koppen, alinea’s, echte (geneste) lijsten, geen kern-kop'
   assert.equal(t['/L'], 3, JSON.stringify(t))
   assert.equal(t['/LI'], 6, JSON.stringify(t))
   assert.equal(t['/LBody'], 6, JSON.stringify(t))
+})
+
+// Norm 4: Voorschrift 4.1 staat vóór het eerste ###-thema, de rest eronder.
+// Kopjes zouden de voorschriften dan op twee niveaus zetten (H3 en H4); daarom
+// worden de thema's in zo'n norm een vette inleidende alinea (#172).
+const NORM_GEMENGD = `
+<h2 id="voorschriften">Voorschriften</h2>
+<h4 id="voorschrift">Voorschrift 4.1</h4>
+<p>Algemeen voorschrift.</p>
+<h5 id="criteria">Criteria</h5>
+<ul><li>Eerste.</li></ul>
+<h3 id="alle-documenten">Alle documenten zijn voorzien van de volgende metadata:</h3>
+<h4 id="voorschrift-1">Voorschrift 4.2</h4>
+<p>Metadata.</p>
+<h5 id="criterium">Criterium</h5>
+<ul><li>Tweede.</li></ul>`
+
+// Norm 1: elk voorschrift staat onder een thema; daar blijft het thema een kop.
+const NORM_THEMAS = `
+<h2 id="voorschriften">Voorschriften</h2>
+<h3 id="besturing">Besturing</h3>
+<h4 id="voorschrift">Voorschrift 1.1</h4>
+<p>Tekst.</p>
+<h5 id="criteria">Criteria</h5>
+<ul><li>Eerste.</li></ul>`
+
+test('voorschriften van één norm staan op één kopniveau, ook als er een thema tussen staat (#172)', async () => {
+  const { doc } = await bouw({ ...DATA, body_html: NORM_GEMENGD })
+  const t = structTelling(doc)
+  assert.equal(t['/H3'], 2, `beide voorschriften H3: ${JSON.stringify(t)}`)
+  assert.equal(t['/H4'], 2, `criteria eronder H4: ${JSON.stringify(t)}`)
+  assert.equal(t['/H5'], undefined, `geen H5: ${JSON.stringify(t)}`)
+  const opgeslagen = []
+  const tekst = (runs) => runs.map((r) => r.text ?? '').join('')
+  const nep = {
+    alinea: (runs, o) => opgeslagen.push(['alinea', runs, o]),
+    kop: (niveau, runs) => opgeslagen.push(['kop', niveau, tekst(runs)]),
+    bladwijzer: () => {}, citaat: () => {}, lijst: () => {},
+  }
+  // Als losse norm en als deel van het kader (een niveau dieper, ankers met prefix).
+  for (const [opties, anker] of [[{}, 'alle-documenten'], [{ kopShift: 1, prefix: 'n4-' }, 'n4-alle-documenten']]) {
+    opgeslagen.length = 0
+    schrijfNorm(nep, { ...DATA, body_html: NORM_GEMENGD }, { siteUrl: DATA.site_url, ...opties })
+    const thema = opgeslagen.find(([naam, runs]) => naam === 'alinea' && runs.some((r) => r.text?.includes('volgende metadata')))
+    assert.ok(thema, 'het thema staat als alinea in de pdf')
+    assert.ok(thema[1].every((r) => r.bold), 'de alinea van het thema is vet')
+    assert.equal(thema[2]?.id, anker, 'het anker van het thema blijft')
+    // Volgorde: Voorschrift 4.1 als kop, het thema als alinea, Voorschrift 4.2 als kop op hetzelfde niveau.
+    const v1 = opgeslagen.findIndex(([naam, , t]) => naam === 'kop' && t.startsWith('Voorschrift 4.1'))
+    const v2 = opgeslagen.findIndex(([naam, , t]) => naam === 'kop' && t.startsWith('Voorschrift 4.2'))
+    const th = opgeslagen.indexOf(thema)
+    assert.ok(v1 >= 0 && v1 < th && th < v2, `volgorde 4.1, thema, 4.2: ${v1}, ${th}, ${v2}`)
+    assert.equal(opgeslagen[v1][1], opgeslagen[v2][1], 'beide voorschriften op hetzelfde kopniveau')
+  }
+})
+
+test('alleen een voorschrift vóór het eerste thema maakt van de thema\'s een alinea (#172)', () => {
+  const themas = (body) => [...themasAlsAlinea(parseHTML(`<!DOCTYPE html><html><body>${body}</body></html>`).document)].map((h) => h.id)
+  assert.deepEqual(themas(NORM_GEMENGD), ['alle-documenten'])
+  assert.deepEqual(themas(NORM_THEMAS), [], 'norm 1: elk voorschrift onder een thema')
+  // Een andere h4 vóór de h3 (een noot onder Toelichting) telt niet als voorschrift.
+  assert.deepEqual(themas('<h2 id="toelichting">Toelichting</h2><h4 id="noot">Noot</h4><h3 id="kader">Kader</h3><p>Tekst.</p>'), [])
+  // De volgende h2 begint een nieuwe sectie.
+  assert.deepEqual(themas(`${NORM_THEMAS}<h2 id="reikwijdte">Reikwijdte</h2><h4 id="voorschrift-2">Voorschrift 1.2</h4>`), [])
+})
+
+test('een norm waarin elk voorschrift onder een thema staat, houdt het thema als kop', async () => {
+  const { doc } = await bouw({ ...DATA, body_html: NORM_THEMAS })
+  const t = structTelling(doc)
+  assert.equal(t['/H3'], 1, `thema H3: ${JSON.stringify(t)}`)
+  assert.equal(t['/H4'], 1, `voorschrift H4: ${JSON.stringify(t)}`)
+  assert.equal(t['/H5'], 1, `criteria H5: ${JSON.stringify(t)}`)
 })
 
 test('links zijn Link-structuurelementen met OBJR, en lopen niet door in de volgende run', async () => {

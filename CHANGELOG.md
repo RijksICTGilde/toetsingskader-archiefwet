@@ -15,6 +15,66 @@ raakt, staat onder **Techniek**.
 
 ## [Unreleased]
 
+### Opgelost
+
+- In de PDF van norm 4 en van het volledige kader staan alle voorschriften van
+  norm 4 op hetzelfde kopniveau. Voorschrift 4.1 stond een niveau hoger dan de
+  voorschriften 4.2 tot en met 4.4, en wie met een schermlezer van kop naar kop
+  ging, kon die voor ondergeschikt houden of overslaan. De drie zinnen die in
+  norm 4 elk een voorschrift inleiden (zoals "Alle documenten, ongeacht de
+  bewaartermijn, zijn voorzien van de volgende metadata …") staan in de PDF nu
+  als vette alinea, niet als kop. Op de website verandert niets.
+
+### Techniek
+
+- `scripts/pdf-html.mjs`: `themasAlsAlinea` maakt van een `###`-thema een vette
+  alinea als in dezelfde sectie een voorschrift vóór het eerste thema staat.
+  `scripts/pdf-build.mjs` meldt waar dat gebeurt. PDR 0003 legt de
+  uitzondering vast.
+
+## [1.1.3] - 2026-12-10
+
+### Opgelost
+
+- Elk zoekresultaat is met Tab te bereiken. Alleen het eerste stond in de
+  Tab-volgorde; de rest was alleen met de pijltjestoetsen te bereiken, en
+  hulpsoftware meldde die bediening niet.
+- De knop Naar boven houdt bij focus zijn kleur; de focusring is de aanduiding.
+  In donker wisselde hij van lichtblauw naar lichtgrijs.
+- Na de link "Ga naar de inhoud" zegt een schermlezer "Inhoud" en niet alleen
+  "hoofdgebied".
+
+### Techniek
+
+- Theme naar hugo-theme-rijksoverheid v0.4.2: zoekresultaten in de
+  Tab-volgorde (WCAG 4.1.2), vulling van Naar boven gelijk bij focus (WCAG
+  1.4.11), `<main aria-label="Inhoud">`, en kaarten lezen de beschrijving via
+  `.Description` (Hugo 0.172). Het toetsingskader heeft geen eigen
+  `baseof.html`, dus voor "Overstappen" hoeft niets.
+
+## [1.1.2] - 2026-12-08
+
+### Opgelost
+
+- Het diagram op de pagina Samenhang heeft een naam voor schermlezers. Op een
+  smal scherm, waar je het opzij schuift, zei een schermlezer alleen "figuur".
+- Bij de begrippen Document, Passende maatregelen en risicobenadering, en
+  Aangrijpingspunt gaan de bronlinks van de memorie van toelichting nu naar de
+  memorie van toelichting (Kamerstuk 35968, nr. 3) en niet meer naar het
+  wetsvoorstel (nr. 2).
+- Bij Aangrijpingspunt heeft de nota van toelichting bij het Archiefbesluit
+  een eigen link in de bronvermelding.
+- Het zoekveld heeft een eigen rand. Zonder focus was het alleen aan het
+  vergrootglas en de voorbeeldtekst te herkennen.
+
+### Techniek
+
+- Theme naar hugo-theme-rijksoverheid v0.4.1: rand om het zoekveld
+  (`--color-border-strong`, WCAG 1.4.11) en 1.5rem in plaats van 2.5rem tussen
+  het kruimelpad en de rest van de voet vanaf 700px.
+
+## [1.1.1] - 2026-11-30
+
 ### Gewijzigd
 
 - De datum onderaan elke pagina is geen link meer. Versies van de website staat
@@ -28,9 +88,10 @@ raakt, staat onder **Techniek**.
   bij welk deel van de pagina je bent.
 - De opsomming a) en b) bij norm 1 is een echte lijst, ook in de PDF.
 - De knop om een PDF te downloaden houdt genoeg contrast als je erop wijst.
-- Op de pagina's van norm 2 tot en met 8 slaan de koppen onder Voorschriften
-  geen niveau meer over. Dat helpt wie met een schermlezer van kop naar kop
-  gaat. De pagina's zien er hetzelfde uit.
+- toetsingskader.inspectie-oe.nl stuurt je door naar
+  toetsingskader.inspectie-oe.nl/archiefwet/, en een oud adres zonder
+  /archiefwet/ naar dezelfde pagina daaronder. De site staat nu nog maar op één
+  adres.
 
 ### Techniek
 
@@ -51,12 +112,13 @@ raakt, staat onder **Techniek**.
 - `_partials/lastmod-text.html` linkt de datum niet meer; de link naar
   `#versies` staat als "Versies van de website" in het menu `footer-left`
   (2.4.4).
-- `_partials/kopniveaus-voorschriften.html` maakt van een `#### Voorschrift`
-  zonder `###`-thema erboven een `<h3>` en van zijn Criteria en Indicatoren een
-  `<h4>` (1.3.1, #151). De Markdown, de ids, de inhoudsopgave en de PDF
-  blijven gelijk; `main.css` selecteert niveau-onafhankelijk. De a11y-scan
-  meldt een overgeslagen kopniveau op een normpagina
-  (`normKopvolgordeFouten`).
+- Het image zet de site onder `/archiefwet/`; nginx stuurt alles daarbuiten met
+  een 301 door naar `/archiefwet$request_uri` (`/robots.txt` en
+  `/.well-known/security.txt` blijven op de root). PR-previews bouwen ook met
+  `/archiefwet/` als pad. Vereist dat de route voor `/archiefwet` het pad niet
+  meer herschrijft naar `/`.
+- `tools.go` zonder `//go:build tools`: CodeQL (Go) vond anders geen code
+  om te bouwen en faalde.
 
 ## [1.1.0] - 2026-11-27
 
@@ -79,14 +141,6 @@ raakt, staat onder **Techniek**.
 
 ### Opgelost
 
-- toetsingskader.inspectie-oe.nl stuurt je door naar
-  toetsingskader.inspectie-oe.nl/archiefwet/, en een oud adres zonder
-  /archiefwet/ naar dezelfde pagina daaronder. De site staat nu nog maar op één
-  adres.
-- Alle pagina's, links en opmaak komen van het publieke adres
-  toetsingskader.inspectie-oe.nl/archiefwet/, zodat je als bezoeker binnen dat
-  adres blijft. De PDF's noemen dat adres, en zoekmachines krijgen het als
-  vaste vindplaats van elke pagina.
 - Beter toegankelijk: Criteria en Indicatoren staan als kop onder het
   voorschrift waar ze bij horen, er is geen tweede kop "Zie ook" meer, de
   teruglinks bij voetnoten zijn groot genoeg om aan te tikken en een
@@ -96,11 +150,6 @@ raakt, staat onder **Techniek**.
 
 ### Techniek
 
-- Het image zet de site onder `/archiefwet/`; nginx stuurt alles daarbuiten met
-  een 301 door naar `/archiefwet$request_uri` (`/robots.txt` en
-  `/.well-known/security.txt` blijven op de root). PR-previews bouwen ook met
-  `/archiefwet/` als pad. Vereist dat de route voor `/archiefwet` het pad niet
-  meer herschrijft naar `/`.
 - Theme naar hugo-theme-rijksoverheid v0.3.0. Hooks van het theme
   (`content-extra`, `toc-extra`, `version-text`, `lastmod-text`) vervangen de
   kopieën van `article.html`, `page-aside.html`, `lastmod.html` en
@@ -150,17 +199,6 @@ raakt, staat onder **Techniek**.
   `_partials/versie-zin.html` linkt naar `#versies` (de kop van het blok);
   `referenties.js` van het thema klapt het blok open. `params.releases_url` en
   het versienummer in de paginavoet zijn vervallen.
-- Theme naar hugo-theme-rijksoverheid v0.3.0. Hooks van het theme
-  (`content-extra`, `toc-extra`, `version-text`, `lastmod-text`) vervangen de
-  kopieën van `article.html`, `page-aside.html`, `lastmod.html` en
-  `versie-zin.html`, en zoeken loopt via het theme (`synonyms`, was
-  `synoniemen`). `params.versie` heet `version`, in CI en de Containerfile
-  `HUGO_PARAMS_VERSION`.
-- `tools.go` houdt het theme in `go.mod`; Dependabot houdt het bij en CI faalt
-  als de build `go.mod` of `go.sum` verandert.
-- CI valideert de PDF's met veraPDF tegen PDF/UA-1.
-- `tools.go` zonder `//go:build tools`: CodeQL (Go) vond anders geen code
-  om te bouwen en faalde.
 
 ## [1.0.2] - 2026-11-24
 
@@ -817,7 +855,10 @@ raakt, staat onder **Techniek**.
   (`docs/training-contentbeheer.html`).
 - Eerste versie van het Toetsingskader Archiefwet als publieke Hugo-site.
 
-[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.3
+[1.1.2]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.2
+[1.1.1]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.1.0
 [1.0.4]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.4
 [1.0.3]: https://github.com/RijksICTGilde/toetsingskader-archiefwet/releases/tag/v1.0.3
