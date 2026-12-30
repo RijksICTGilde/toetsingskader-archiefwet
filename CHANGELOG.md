@@ -17,6 +17,9 @@ raakt, staat onder **Techniek**.
 
 ### Opgelost
 
+- Het venstertje met de bron blijft open als een begrip over twee regels loopt
+  en je met de muis van de eerste regel naar het venstertje gaat. Het sloot
+  onderweg, zodat je de link erin niet kon aanklikken.
 - In de PDF van norm 4 en van het volledige kader staan alle voorschriften van
   norm 4 op hetzelfde kopniveau. Voorschrift 4.1 stond een niveau hoger dan de
   voorschriften 4.2 tot en met 4.4, en wie met een schermlezer van kop naar kop
@@ -27,6 +30,8 @@ raakt, staat onder **Techniek**.
 
 ### Techniek
 
+- Theme naar hugo-theme-rijksoverheid v0.4.3: de bron-tooltip blijft open bij
+  een term over meer regels (WCAG 1.4.13).
 - `scripts/pdf-html.mjs`: `themasAlsAlinea` maakt van een `###`-thema een vette
   alinea als in dezelfde sectie een voorschrift vóór het eerste thema staat.
   `scripts/pdf-build.mjs` meldt waar dat gebeurt. PDR 0003 legt de
